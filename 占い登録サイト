@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>タロット占い記録フォーム</title>
+  <style>
+    textarea {
+      width: 100%;
+      height: 100px;
+      margin-bottom: 10px;
+    }
+    select, input[type="text"] {
+      margin: 5px 0;
+    }
+    .card-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+    .card-row label {
+      min-width: 180px;
+    }
+    .card-row select {
+      min-width: 120px;
+    }
+  </style>
+</head>
+<body>
+  <h2>タロット占い記録フォーム</h2>
+  <form id="fortuneForm">
+    相談内容:<br>
+    <textarea id="question" placeholder="相談内容を入力してください"></textarea><br>
+
+    種類:
+    <select id="category">
+      <option value="">--選択してください--</option>
+      <option value="恋愛">恋愛</option>
+      <option value="仕事">仕事</option>
+      <option value="対人">対人</option>
+      <option value="決断">決断</option>
+      <option value="その他">その他</option>
+    </select><br><br>
+
+    スプレッド:
+    <select id="spread" onchange="generateCardFields()">
+      <option value="">--選択してください--</option>
+    </select><br><br>
+
+    <div id="cardArea"></div>
+    <button type="submit">送信して記録を保存</button>
+  </form>
+
+  <script>
+    const spreads = {
+      "二者択一": ["現状","Aの途中経過","Aの最終結果","Bの途中経過","Bの最終結果"],
+      "ツーオラクル": ["結果", "対策"],
+      "シンプルクロス": ["現状", "試練"],
+      "スリーカード": ["過去", "現在", "未来"],
+      "ゴールデントリン・スプレッド": ["結果", "現状", "対策"],
+      "フォーカード": ["過去", "現在", "対策", "未来"],
+      "ダイヤモンドクロス": ["現状", "相手", "問題", "未来"],
+      "ギリシャ十字": ["現状", "障害", "傾向", "対策", "最終結果"],
+      "ピラミッド": ["現状", "現状を招いた原因", "現状に至った過程", "今の状況", "今の障害や問題", "解決策"],
+      "ヘキサグラム": ["過去", "現在", "未来", "環境", "無意識", "方法", "結論"],
+      "ハートスプレッド": ["相談者の頭の中", "相手の頭の中", "2人の現状の相性", "相談者の現状", "相手の現状", "相談者分の本音・心", "相手の本音・心", "2人の最終結果"],
+      "ケルト十字": ["現状", "試練", "目標", "原因", "過去", "未来", "本音", "周囲", "将来", "結果"],
+      "ホロスコープ": ["現状", "価値", "知識", "家庭", "恋愛", "仕事", "対人", "共有", "理想", "天職", "友人", "秘密", "鍵"],
+	  "半年の運勢": ["今月", "来月", "2か月後", "3か月後", "4か月後", "5か月後"],
+	  "一年間の運勢":["今月", "来月", "2か月後", "3か月後", "4か月後", "5か月後", "6か月後","7か月後","8か月後","9か月後","10か月後","11か月後"],
+	  "ウィークリースプレッド":["一週目","二週目","三週目","四週目","五週目"]
+    };
+
+    const tarotCards = [
+      "愚者", "魔術師", "女教皇", "女帝", "皇帝", "法王", "恋人", "戦車", "力", "隠者",
+      "運命の輪", "正義", "吊るされた男", "死神", "節制", "悪魔", "塔", "星", "月", "太陽", "審判", "世界",
+      "ワンド", "ペンタクル", "ソード", "カップ"
+    ];
+
+    const numbers = ["-", "A(エース)", "2", "3", "4", "5", "6", "7", "8", "9", "10", "ペイジ", "ナイト", "クイーン", "キング"];
+    const positions = ["正位置↑", "逆位置↓"];
+
+    const spreadSelect = document.getElementById("spread");
+    Object.keys(spreads).forEach(name => {
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      spreadSelect.appendChild(opt);
+    });
+
+    function generateCardFields() {
+      const spread = document.getElementById("spread").value;
+      const meanings = spreads[spread] || [];
+      const cardArea = document.getElementById("cardArea");
+      cardArea.innerHTML = "";
+
+      meanings.forEach((meaning, index) => {
+        const div = document.createElement("div");
+        div.className = "card-row";
+
+        const label = document.createElement("label");
+        label.textContent = `${index + 1}. ${meaning}:`;
+        div.appendChild(label);
+
+        const cardSelect = document.createElement("select");
+        tarotCards.forEach(card => {
+          const opt = document.createElement("option");
+          opt.value = card;
+          opt.textContent = card;
+          cardSelect.appendChild(opt);
+        });
+
+        const numSelect = document.createElement("select");
+        numbers.forEach(num => {
+          const opt = document.createElement("option");
+          opt.value = num;
+          opt.textContent = num;
+          numSelect.appendChild(opt);
+        });
+
+        const posSelect = document.createElement("select");
+        positions.forEach(pos => {
+          const opt = document.createElement("option");
+          opt.value = pos;
+          opt.textContent = pos;
+          posSelect.appendChild(opt);
+        });
+
+        div.appendChild(cardSelect);
+        div.appendChild(numSelect);
+        div.appendChild(posSelect);
+        cardArea.appendChild(div);
+      });
+    }
+
+    document.getElementById("fortuneForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const question = document.getElementById("question").value;
+      const category = document.getElementById("category").value;
+      const spread = document.getElementById("spread").value;
+      const meanings = spreads[spread] || [];
+      const selects = document.querySelectorAll("#cardArea select");
+
+      let memo = `【占い記録】\n相談内容: ${question}\n種類: ${category}\nスプレッド: ${spread}\n\n`;
+      meanings.forEach((meaning, i) => {
+        const card = selects[i * 3].value;
+        const num = selects[i * 3 + 1].value;
+        const pos = selects[i * 3 + 2].value;
+        memo += `${i + 1}. ${meaning}: ${card} ${num}（${pos}）\n`;
+      });
+
+      const blob = new Blob([memo], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "タロット占いメモ.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
